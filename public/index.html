@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Maré</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app" id="app-root">
+ 
+  <div class="app-header">
+    <div class="top-row">
+      <div>
+        <h1>Maré</h1>
+        <div class="date" id="today-date"></div>
+      </div>
+      <div class="header-icons">
+        <button class="admin-toggle" id="btn-admin-panel" type="button" style="display:none;">Painel</button>
+        <button class="btn btn-secondary" id="btn-logout-top" type="button" style="display:none;">Sair</button>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Alternar tema"></button>
+        <svg class="book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-tabs">
+    <button class="app-tab active" data-app-tab="pedidos" type="button">Pedidos</button>
+    <button class="app-tab" data-app-tab="perfil" type="button">Perfil</button>
+    <button class="app-tab" data-app-tab="configuracao" type="button">Config</button>
+  </div>
+
+  <div class="summary">
+    <div class="summary-card">
+      <div class="label">Pendentes</div>
+      <div class="value" id="stat-pendentes">0</div>
+    </div>
+    <div class="summary-card receber">
+      <div class="label">A receber</div>
+      <div class="value" id="stat-receber">R$ 0</div>
+    </div>
+  </div>
+
+  <div class="search-wrap" id="search-wrap">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar por cliente...">
+    </div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="list" id="list"></div>
+
+  <div class="profile-panel" id="profile-panel">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar" id="profile-avatar" alt="Foto de perfil" src="">
+          <label class="profile-upload" for="profile-photo-input" aria-label="Adicionar foto de perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </label>
+          <input id="profile-photo-input" type="file" accept="image/*" hidden>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-name" id="profile-name-preview">Seu nome</div>
+          <div class="profile-email" id="profile-email-preview">seu@email.com</div>
+        </div>
+      </div>
+
+      <form class="profile-form" id="profile-form">
+        <div class="field">
+          <label for="profile-nome">Nome</label>
+          <input id="profile-nome" type="text" placeholder="Seu nome completo">
+        </div>
+        <div class="field">
+          <label for="profile-email">E-mail</label>
+          <input id="profile-email" type="email" placeholder="seu@email.com">
+        </div>
+        <div class="field">
+          <label for="profile-telefone">Telefone</label>
+          <input id="profile-telefone" type="tel" placeholder="(11) 99999-9999">
+        </div>
+        <div class="field">
+          <label for="profile-endereco">Endereço</label>
+          <input id="profile-endereco" type="text" placeholder="Rua, número, bairro">
+        </div>
+        <div class="field">
+          <label for="profile-cidade">Cidade</label>
+          <input id="profile-cidade" type="text" placeholder="Sua cidade">
+        </div>
+        <div class="field">
+          <label for="profile-bio">Sobre você</label>
+          <textarea id="profile-bio" placeholder="Conte um pouco sobre você"></textarea>
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-primary" type="submit">Salvar perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="config-panel" id="config-panel">
+    <div class="config-card">
+      <h3>Configuração</h3>
+      <p class="config-sub">Basta preencher o essencial e salvar.</p>
+      <form class="config-form" id="config-form">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="config-store-name">Nome da loja</label>
+            <button type="button" class="help-btn" data-help="1" aria-label="Ajuda sobre nome da loja">?</button>
+          </div>
+          <div class="help-tip" data-tip-for="1">Escreva o nome que aparece para o cliente, por exemplo: Maré Boutique.</div>
+          <input id="config-store-name" type="text" placeholder="Maré Boutique">
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="config-store-phone">Número da loja</label>
+            <button type="button" class="help-btn" data-help="2" aria-label="Ajuda sobre número da loja">?</button>
+          </div>
+          <div class="help-tip" data-tip-for="2">Use o número do WhatsApp Business da sua loja em formato internacional, por exemplo: 5511999999999.</div>
+          <input id="config-store-phone" type="tel" placeholder="5511999999999">
+        </div>
+
+        <button type="button" class="config-toggle" id="config-toggle-advanced">Mostrar configuração avançada</button>
+
+        <div class="config-advanced" id="config-advanced">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="config-phone-id">Phone Number ID da Meta</label>
+              <button type="button" class="help-btn" data-help="3" aria-label="Ajuda sobre Phone Number ID">?</button>
+            </div>
+            <div class="help-tip" data-tip-for="3">No painel da Meta, abra WhatsApp > Configurações > Números de telefone e copie o ID do número conectado.</div>
+            <input id="config-phone-id" type="text" placeholder="123456789012345">
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="config-access-token">Token do WhatsApp Business</label>
+              <button type="button" class="help-btn" data-help="4" aria-label="Ajuda sobre token do WhatsApp Business">?</button>
+            </div>
+            <div class="help-tip" data-tip-for="4">Gere um token permanente no aplicativo do Meta Developer ou no painel do WhatsApp Business. Nunca compartilhe esse valor publicamente.</div>
+            <input id="config-access-token" type="password" placeholder="Token da Meta">
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="config-api-url">URL da API Meta</label>
+              <button type="button" class="help-btn" data-help="5" aria-label="Ajuda sobre URL da API Meta">?</button>
+            </div>
+            <div class="help-tip" data-tip-for="5">Normalmente fica assim: https://graph.facebook.com/v18.0. Só altere se seu projeto estiver usando outra versão da API.</div>
+            <input id="config-api-url" type="text" value="https://graph.facebook.com/v18.0">
+          </div>
+        </div>
+
+        <div class="config-actions">
+          <button class="btn btn-primary" type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <button class="fab" id="fab-add" aria-label="Novo pedido">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
+
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-card">
+    <h2 class="auth-brand">Maré</h2>
+    <div class="auth-sub">Acesse seus pedidos em um clique — sincronize, gerencie e envie via WhatsApp instantaneamente!</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login" type="button">Entrar</button>
+      <button class="auth-tab" data-auth-tab="register" type="button">Cadastre-se</button>
+    </div>
+    <form class="auth-form" id="auth-form">
+      <div class="auth-field" id="auth-name-wrap" style="display:none;">
+        <label for="auth-name">Nome</label>
+        <input id="auth-name" type="text" placeholder="Seu nome">
+      </div>
+      <div class="auth-field">
+        <label for="auth-email">E-mail</label>
+        <input id="auth-email" type="email" placeholder="seu@email.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label for="auth-password">Senha</label>
+        <input id="auth-password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="auth-actions">
+        <button class="btn btn-primary" type="submit" id="auth-submit">Entrar</button>
+      </div>
+    </form>
+    <div class="auth-logout" id="auth-logout-wrap">
+      <button class="btn btn-secondary" id="btn-logout">Sair</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-panel" id="admin-panel">
+  <h3>Painel administrativo</h3>
+  <div class="stats">
+    <div class="stat-box"><span>Total</span><b id="admin-total">0</b></div>
+    <div class="stat-box"><span>Pendentes</span><b id="admin-pendentes">0</b></div>
+    <div class="stat-box"><span>Faturado</span><b id="admin-faturado">R$ 0</b></div>
+  </div>
+  <ul id="admin-orders-list"></ul>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheet-title">Novo pedido</h2>
+      <div class="sheet-close" id="sheet-close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="f-cliente">Cliente</label>
+      <input type="text" id="f-cliente" placeholder="Nome do cliente" autocomplete="off">
+      <div class="suggest-list" id="suggest-list"></div>
+    </div>
+    <div class="error-msg" id="err-cliente">Digite o nome do cliente.</div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="f-telefone">Telefone</label>
+        <input type="tel" id="f-telefone" placeholder="(11) 99999-9999">
+      </div>
+      <div class="field">
+        <label for="f-pagamento">Pagamento</label>
+        <select id="f-pagamento">
+          <option>Pix</option>
+          <option>Dinheiro</option>
+          <option>Cartão</option>
+          <option>A combinar</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="items-block">
+      <label>Itens do pedido</label>
+      <div id="items-container"></div>
+      <button type="button" class="add-item-btn" id="add-item-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Adicionar item
+      </button>
+      <div class="items-total" id="items-total">Total: R$ 0,00</div>
+    </div>
+    <div class="error-msg" id="err-items">Adicione ao menos um item com nome e preço.</div>
+
+    <div class="field">
+      <label for="f-entrega">Data de entrega</label>
+      <input type="date" id="f-entrega">
+    </div>
+
+    <div class="field">
+      <label>Foto do produto (opcional)</label>
+      <div class="photo-box" id="photo-box"></div>
+      <input type="file" accept="image/*" id="f-foto" style="display:none;">
+    </div>
+
+    <div class="field">
+      <label>Status</label>
+      <div class="status-picker" id="status-picker"></div>
+    </div>
+
+    <div class="field">
+      <label for="f-obs">Observações</label>
+      <textarea id="f-obs" placeholder="Ex: sem açúcar, embalar para presente..."></textarea>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" id="btn-cancel">Cancelar</button>
+      <button class="btn btn-secondary" id="btn-config-whatsapp">Config. WhatsApp</button>
+      <button class="btn btn-whatsapp" id="btn-whatsapp">WhatsApp</button>
+      <button class="btn btn-secondary" id="btn-copy-message">Copiar msg</button>
+      <button class="btn btn-primary" id="btn-save">Salvar pedido</button>
+    </div>
+    <div class="sheet-actions" id="delete-row" style="display:none;">
+      <button class="btn btn-danger-outline" id="btn-delete">Excluir pedido</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUS = [
+  {id:'novo', label:'Novo'},
+  {id:'preparo', label:'Em preparo'},
+  {id:'pronto', label:'Pronto'},
+  {id:'entregue', label:'Entregue'},
+  {id:'cancelado', label:'Cancelado'}
+];
+
+const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const CAMERA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+const X_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+let orders = [];
+let theme = 'light';
+let activeFilter = 'todos';
+let searchTerm = '';
+let editingId = null;
+let formItems = [];
+let formStatus = 'novo';
+let formFoto = null;
+let authToken = localStorage.getItem('meus-pedidos-token') || '';
+let currentUser = null;
+let authMode = 'login';
+const API_BASE = window.location.origin;
+
+const fmtMoney = (n) => 'R$ ' + (Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+const normalize = (s) => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+function safeLocalStorageGet(key, fallback){
+  try{ const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }catch(e){ return fallback; }
+}
+function safeLocalStorageSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+const storage = {
+  get: async (key, defaultValue) => { return safeLocalStorageGet(key, defaultValue); },
+  set: async (key, value) => { safeLocalStorageSet(key, value); return true; }
+};
+window.storage = storage;
+
+async function loadTheme(){
+  try{
+    const res = await window.storage.get('tema', false);
+    theme = res && res.value ? res.value : 'light';
+  }catch(e){ theme = 'light'; }
+  applyTheme();
+}
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme-toggle').innerHTML = theme === 'dark' ? SUN_ICON : MOON_ICON;
+}
+async function toggleTheme(){
+  theme = theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  try{ await window.storage.set('tema', theme, false); }catch(e){}
+}
+
+function getAuthHeaders(addJson = true){
+  const headers = {};
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  if (addJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+  return headers;
+}
+
+async function apiFetch(path, options = {}){
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: { ...getAuthHeaders(!options.rawBody), ...(options.headers || {}) },
+    ...options,
+    headers: { ...getAuthHeaders(!options.rawBody), ...(options.headers || {}) }
+  });
+
+  if(response.status === 401){
+    logout();
+    throw new Error('Sessão expirada.');
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  const payload = contentType.includes('application/json') ? await response.json() : await response.text();
+
+  if(!response.ok){
+    const message = typeof payload === 'object' && payload ? (payload.message || 'Erro do servidor.') : (payload || 'Erro do servidor.');
+    throw new Error(message);
+  }
+
+  return payload;
+}
+
+function setAuthSession(token, user){
+  authToken = token || '';
+  currentUser = user || null;
+  if(authToken){
+    localStorage.setItem('meus-pedidos-token', authToken);
+    localStorage.setItem('meus-pedidos-user', JSON.stringify(user));
+  } else {
+    localStorage.removeItem('meus-pedidos-token');
+    localStorage.removeItem('meus-pedidos-user');
+  }
+
+  // Update UI: show/hide logout buttons and auth screen hooks
+  try{
+    const topLogout = document.getElementById('btn-logout-top');
+    if(topLogout) topLogout.style.display = authToken ? 'inline-flex' : 'none';
+    const authLogoutWrap = document.getElementById('auth-logout-wrap');
+    if(authLogoutWrap) authLogoutWrap.classList.toggle('show', !!authToken);
+  }catch(e){ /* ignore DOM timing issues */ }
+}
+
+function logout(){
+  setAuthSession('', null);
+  document.getElementById('admin-panel').classList.remove('show');
+  setAppTab('pedidos');
+  showAuthView(true);
+  orders = [];
+  render();
+}
+
+function showAuthView(show){
+  const auth = document.getElementById('auth-screen');
+  const app = document.getElementById('app-root');
+  if(show){
+    auth.classList.remove('hidden');
+    app.style.display = 'none';
+    setAppTab('pedidos');
+  } else {
+    auth.classList.add('hidden');
+    app.style.display = 'block';
+    renderProfilePanel();
+  }
+}
+
+async function loadAdminPanel(){
+  const panel = document.getElementById('admin-panel');
+  const toggle = document.getElementById('btn-admin-panel');
+  if(!authToken || !currentUser || !currentUser.isAdmin){
+    toggle.style.display = 'none';
+    panel.classList.remove('show');
+    return;
+  }
+  toggle.style.display = 'inline-flex';
+  try{
+    const stats = await apiFetch('/api/admin/stats');
+    const orders = await apiFetch('/api/admin/orders');
+    document.getElementById('admin-total').textContent = stats.total || 0;
+    document.getElementById('admin-pendentes').textContent = stats.pendentes || 0;
+    document.getElementById('admin-faturado').textContent = fmtMoney(stats.faturamento || 0);
+    const list = document.getElementById('admin-orders-list');
+    list.innerHTML = (Array.isArray(orders) ? orders.slice(0, 8) : []).map((order) => `
+      <li><b>${escapeHtml(order.cliente || 'Cliente')}</b><br>${escapeHtml(order.status || 'novo')} • ${fmtMoney(order.itens.reduce((sum, item) => sum + (Number(item.qtd || 0) * Number(item.preco || 0)), 0))}</li>
+    `).join('') || '<li>Nenhum pedido ainda.</li>';
+  }catch(err){
+    console.warn('Admin panel load failed:', err);
+  }
+}
+
+function toggleAuthMode(mode){
+  authMode = mode;
+  const isRegister = mode === 'register';
+  document.getElementById('auth-name-wrap').style.display = isRegister ? 'block' : 'none';
+  document.getElementById('auth-submit').textContent = isRegister ? 'Cadastrar' : 'Entrar';
+  document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.authTab === mode));
+}
+
+async function bootstrapAuth(){
+  const token = localStorage.getItem('meus-pedidos-token');
+  const user = safeLocalStorageGet('meus-pedidos-user', null);
+  if(!token || !user){
+    setAuthSession('', null);
+    showAuthView(true);
+    return;
+  }
+  authToken = token;
+  currentUser = user;
+  try {
+    const me = await apiFetch('/api/me');
+    currentUser = me.user || user;
+    setAuthSession(authToken, currentUser);
+    currentUser.isAdmin = Boolean(currentUser.isAdmin);
+  } catch (err) {
+    console.warn('Me endpoint unavailable:', err);
+  }
+  await loadProfileFromBackend();
+  await loadWhatsAppConfigFromBackend();
+  renderProfilePanel();
+  renderConfigPanel();
+  showAuthView(false);
+  setAppTab('pedidos');
+  await loadOrders();
+  await loadAdminPanel();
+}
+
+async function submitAuth(e){
+  e.preventDefault();
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const name = document.getElementById('auth-name').value.trim();
+
+  if(!email || !password || (authMode === 'register' && !name)){
+    showToast('Preencha todos os campos.');
+    return;
+  }
+
+  try{
+    const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+    const payload = authMode === 'register' ? { name, email, password } : { email, password };
+    const data = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+    setAuthSession(data.token, { ...data.user, isAdmin: Boolean(data.user?.isAdmin) });
+    await loadProfileFromBackend();
+    await loadWhatsAppConfigFromBackend();
+    renderProfilePanel();
+    renderConfigPanel();
+    showAuthView(false);
+    setAppTab('pedidos');
+    await loadOrders();
+    await loadAdminPanel();
+    showToast(authMode === 'register' ? 'Cadastro concluído.' : 'Login realizado.');
+    document.getElementById('auth-form').reset();
+  }catch(err){
+    showToast(err.message || 'Não foi possível autenticar.');
+  }
+}
+
+async function loadOrders(){
+  if(!authToken){
+    orders = [];
+    render();
+    return;
+  }
+
+  try{
+    const data = await apiFetch('/api/orders');
+    orders = Array.isArray(data) ? data.map(o => ({
+      id: o.id,
+      cliente: o.cliente || '',
+      telefone: o.telefone || '',
+      pagamento: o.pagamento || 'Pix',
+      entrega: o.entrega || '',
+      obs: o.obs || '',
+      itens: Array.isArray(o.itens) ? o.itens : [],
+      status: o.status || 'novo',
+      foto: o.foto || null,
+      criadoEm: Number(o.criadoEm || Date.now())
+    })) : [];
+    safeLocalStorageSet('pedidos', JSON.stringify(orders));
+  }catch(e){
+    try{
+      const res = await window.storage.get('pedidos', false);
+      orders = res && res.value ? JSON.parse(res.value) : [];
+    }catch(err){
+      orders = [];
+    }
+  }
+  render();
+}
+
+async function saveOrders(){
+  try{
+    await window.storage.set('pedidos', JSON.stringify(orders), false);
+  }catch(e){
+    showToast('Não foi possível salvar. Tente novamente.');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function getProfileData(){
+  const current = currentUser || {};
+  const fallback = {
+    nome: current.name || '',
+    email: current.email || '',
+    telefone: '',
+    endereco: '',
+    cidade: '',
+    bio: '',
+    foto: ''
+  };
+  try{
+    const raw = localStorage.getItem('mare-profile');
+    if(!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return { ...fallback, ...parsed };
+  }catch(e){
+    return fallback;
+  }
+}
+
+function saveProfileData(profile){
+  const next = { ...getProfileData(), ...profile };
+  localStorage.setItem('mare-profile', JSON.stringify(next));
+  if(currentUser){
+    currentUser.name = next.nome || next.name || currentUser.name || 'Maré';
+    currentUser.email = next.email || currentUser.email || '';
+    localStorage.setItem('meus-pedidos-user', JSON.stringify(currentUser));
+  }
+  return next;
+}
+
+function getInitials(name){
+  const text = (name || '').trim();
+  if(!text) return 'M';
+  const parts = text.split(/\s+/).slice(0,2);
+  return parts.map(part => part[0]?.toUpperCase() || '').join('') || 'M';
+}
+
+function generateProfilePlaceholder(name){
+  const initials = getInitials(name || 'Maré');
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+          <stop stop-color="#E4EFE7" offset="0%"/>
+          <stop stop-color="#3F7D5C" offset="100%"/>
+        </linearGradient>
+      </defs>
+      <rect width="160" height="160" rx="32" fill="url(#g)"/>
+      <text x="50%" y="54%" text-anchor="middle" font-size="52" font-family="Arial, sans-serif" font-weight="700" fill="#ffffff">${initials}</text>
+    </svg>
+  `;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function renderProfilePanel(){
+  const profile = getProfileData();
+  const nomeValue = profile.nome || currentUser?.name || '';
+  const emailValue = profile.email || currentUser?.email || '';
+
+  document.getElementById('profile-nome').value = nomeValue;
+  document.getElementById('profile-email').value = emailValue;
+  document.getElementById('profile-telefone').value = profile.telefone || '';
+  document.getElementById('profile-endereco').value = profile.endereco || '';
+  document.getElementById('profile-cidade').value = profile.cidade || '';
+  document.getElementById('profile-bio').value = profile.bio || '';
+  document.getElementById('profile-name-preview').textContent = nomeValue || 'Seu nome';
+  document.getElementById('profile-email-preview').textContent = emailValue || 'seu@email.com';
+
+  const avatar = document.getElementById('profile-avatar');
+  const photoValue = profile.foto || generateProfilePlaceholder(nomeValue || 'Maré');
+  avatar.src = photoValue;
+  avatar.alt = nomeValue || 'Foto de perfil';
+  avatar.style.display = 'block';
+}
+
+function renderConfigPanel(){
+  const config = getWhatsAppConfig();
+  document.getElementById('config-store-name').value = config.storeName || '';
+  document.getElementById('config-store-phone').value = config.storePhone || '';
+  document.getElementById('config-phone-id').value = config.metaPhoneNumberId || '';
+  document.getElementById('config-access-token').value = config.metaAccessToken || '';
+  document.getElementById('config-api-url').value = config.metaApiUrl || 'https://graph.facebook.com/v18.0';
+}
+
+async function loadProfileFromBackend(){
+  if(!authToken) return getProfileData();
+
+  try{
+    const response = await apiFetch('/api/profile');
+    const profile = response.profile || {};
+    const merged = {
+      nome: profile.name || profile.nome || currentUser?.name || '',
+      email: profile.email || currentUser?.email || '',
+      telefone: profile.telefone || '',
+      endereco: profile.endereco || '',
+      cidade: profile.cidade || '',
+      bio: profile.bio || '',
+      foto: profile.foto || ''
+    };
+    saveProfileData(merged);
+    renderProfilePanel();
+    return merged;
+  }catch(err){
+    console.warn('Profile load failed:', err);
+    return getProfileData();
+  }
+}
+
+async function saveProfile(event){
+  event.preventDefault();
+  const profile = {
+    nome: document.getElementById('profile-nome').value.trim(),
+    email: document.getElementById('profile-email').value.trim(),
+    telefone: document.getElementById('profile-telefone').value.trim(),
+    endereco: document.getElementById('profile-endereco').value.trim(),
+    cidade: document.getElementById('profile-cidade').value.trim(),
+    bio: document.getElementById('profile-bio').value.trim(),
+    foto: getProfileData().foto || ''
+  };
+
+  try{
+    if(authToken){
+      const response = await apiFetch('/api/profile', {
+        method: 'PUT',
+        body: JSON.stringify({
+          nome: profile.nome,
+          email: profile.email,
+          telefone: profile.telefone,
+          endereco: profile.endereco,
+          cidade: profile.cidade,
+          bio: profile.bio,
+          foto: profile.foto
+        })
+      });
+      const remoteProfile = response.profile || {};
+      const merged = {
+        nome: remoteProfile.name || profile.nome,
+        email: remoteProfile.email || profile.email,
+        telefone: remoteProfile.telefone || profile.telefone,
+        endereco: remoteProfile.endereco || profile.endereco,
+        cidade: remoteProfile.cidade || profile.cidade,
+        bio: remoteProfile.bio || profile.bio,
+        foto: remoteProfile.foto || profile.foto
+      };
+      saveProfileData(merged);
+      renderProfilePanel();
+      showToast('Perfil salvo.');
+      return;
+    }
+  }catch(err){
+    console.warn('Profile save failed remotely:', err);
+  }
+
+  saveProfileData(profile);
+  renderProfilePanel();
+  showToast('Perfil salvo localmente.');
+}
+
+async function uploadProfilePhoto(file){
+  if(!file || !authToken){
+    const profile = getProfileData();
+    profile.foto = file ? await resizeImage(file) : '';
+    saveProfileData(profile);
+    renderProfilePanel();
+    return;
+  }
+
+  try{
+    const resized = await resizeImage(file);
+    const blob = await (await fetch(resized)).blob();
+    const formData = new FormData();
+    formData.append('file', blob, 'perfil.jpg');
+
+    const response = await apiFetch('/api/upload-profile', { method: 'POST', body: formData, rawBody: true });
+    const profile = getProfileData();
+    profile.foto = response.url || resized;
+    saveProfileData(profile);
+    renderProfilePanel();
+  }catch(err){
+    const profile = getProfileData();
+    profile.foto = await resizeImage(file).catch(()=> '');
+    saveProfileData(profile);
+    renderProfilePanel();
+    showToast('Não foi possível enviar a foto do perfil.');
+  }
+}
+
+function setAppTab(tabName){
+  const isProfile = tabName === 'perfil';
+  const isConfig = tabName === 'configuracao';
+  document.querySelectorAll('.app-tab').forEach((button) => {
+    button.classList.toggle('active', button.dataset.appTab === tabName);
+  });
+  const showList = !isProfile && !isConfig;
+  document.getElementById('list').style.display = showList ? 'block' : 'none';
+  document.getElementById('filters').style.display = showList ? 'flex' : 'none';
+  document.getElementById('search-wrap').style.display = showList ? 'block' : 'none';
+  document.getElementById('profile-panel').classList.toggle('show', isProfile);
+  document.getElementById('config-panel').classList.toggle('show', isConfig);
+  if (isConfig) renderConfigPanel();
+}
+
+function orderTotal(o){
+  return o.itens.reduce((sum,it)=> sum + (Number(it.qtd)||0)*(Number(it.preco)||0), 0);
+}
+
+function itemsSummary(o){
+  return o.itens.map(it => `${it.qtd}x ${it.nome}`).join(', ');
+}
+
+function isLate(o){
+  if(!o.entrega) return false;
+  if(['entregue','cancelado'].includes(o.status)) return false;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(o.entrega + 'T00:00:00');
+  return d.getTime() < today.getTime();
+}
+
+function normalizePhone(raw){
+  const digits = (raw || '').replace(/\D/g, '');
+  if(!digits) return '';
+  if(digits.length === 11) return '55' + digits;
+  if(digits.length > 11) return digits;
+  return digits;
+}
+
+function getDefaultWhatsAppConfig(){
+  return { storeName:'', storePhone:'', metaPhoneNumberId:'', metaAccessToken:'', metaApiUrl:'https://graph.facebook.com/v18.0' };
+}
+
+function getWhatsAppConfig(){
+  try{
+    const raw = localStorage.getItem('meus-pedidos-whatsapp');
+    if(!raw) return getDefaultWhatsAppConfig();
+    return { ...getDefaultWhatsAppConfig(), ...JSON.parse(raw) };
+  }catch(e){
+    return getDefaultWhatsAppConfig();
+  }
+}
+
+async function loadWhatsAppConfigFromBackend(){
+  if(!authToken) return getWhatsAppConfig();
+  try{
+    const response = await apiFetch('/api/config');
+    const config = response && response.config ? response.config : getWhatsAppConfig();
+    const next = { ...getDefaultWhatsAppConfig(), ...config };
+    localStorage.setItem('meus-pedidos-whatsapp', JSON.stringify(next));
+    return next;
+  }catch(err){
+    console.warn('Config load failed:', err);
+    return getWhatsAppConfig();
+  }
+}
+
+async function saveWhatsAppConfig(config){
+  const normalized = { ...getDefaultWhatsAppConfig(), ...config };
+  localStorage.setItem('meus-pedidos-whatsapp', JSON.stringify(normalized));
+  if(authToken){
+    try{
+      await apiFetch('/api/config', {
+        method: 'PUT',
+        body: JSON.stringify(normalized)
+      });
+    }catch(err){
+      console.warn('Supabase config save failed:', err);
+    }
+  }
+  return normalized;
+}
+
+async function configureWhatsAppBusiness(){
+  const config = getWhatsAppConfig();
+  const next = {
+    ...config,
+    storePhone: prompt('Número da loja (WhatsApp Business):', config.storePhone || '') || config.storePhone,
+    metaPhoneNumberId: prompt('Phone Number ID da Meta:', config.metaPhoneNumberId || '') || config.metaPhoneNumberId,
+    metaAccessToken: prompt('Token do Meta:', config.metaAccessToken || '') || config.metaAccessToken,
+    metaApiUrl: prompt('URL da API Meta (opcional):', config.metaApiUrl || 'https://graph.facebook.com/v18.0') || config.metaApiUrl,
+  };
+  await saveWhatsAppConfig(next);
+  showToast('Configuração do WhatsApp salva.');
+}
+
+async function sendViaMetaGateway(phone, message, currentConfig = getWhatsAppConfig()){
+  const token = (currentConfig.metaAccessToken || '').trim();
+  const phoneId = (currentConfig.metaPhoneNumberId || '').trim();
+  const endpoint = (currentConfig.metaApiUrl || 'https://graph.facebook.com/v18.0').replace(/\/+$/, '');
+
+  if(!token || !phoneId){
+    return false;
+  }
+
+  const response = await fetch(`${endpoint}/${phoneId}/messages`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: phone,
+      type: 'text',
+      text: { body: message }
+    })
+  });
+
+  if(!response.ok){
+    const errorText = await response.text();
+    throw new Error(errorText || 'Erro ao enviar pela API do WhatsApp.');
+  }
+
+  return true;
+}
+
+async function copyMessageToClipboard(message){
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(message);
+      return true;
+    }
+    const temp = document.createElement('textarea');
+    temp.value = message;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.left = '-9999px';
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+
+function buildWhatsAppMessage(order){
+  const itens = (order.itens || []).map(it => `${it.qtd}x ${it.nome} - ${fmtMoney((Number(it.qtd)||0)*(Number(it.preco)||0))}`).join('\n');
+  const total = typeof order.total === 'number' ? order.total : orderTotal(order);
+  const statusLabel = STATUS.find(s => s.id === order.status)?.label || (order.status || 'Atualizado');
+  const lines = [
+    `Olá ${order.cliente}!`,
+    '',
+    'Seu pedido foi atualizado:',
+    `- Status: ${statusLabel}`,
+    `- Pagamento: ${order.pagamento || 'Não informado'}`,
+    `- Entrega: ${order.entrega ? new Date(order.entrega + 'T00:00:00').toLocaleDateString('pt-BR') : 'A combinar'}`,
+    '',
+    'Itens:',
+    itens,
+    '',
+    `Total: ${fmtMoney(total)}`,
+  ];
+
+  if(order.obs){ lines.push('', `Observações: ${order.obs}`); }
+
+  return lines.join('\n');
+}
+
+async function openWhatsApp(order){
+  const phone = normalizePhone(order.telefone);
+  const config = getWhatsAppConfig();
+  const targetPhone = phone || normalizePhone(config.storePhone);
+  if(!targetPhone){
+    showToast('Adicione um telefone para enviar via WhatsApp.');
+    return;
+  }
+
+  const message = buildWhatsAppMessage(order);
+  try{
+    const sent = await sendViaMetaGateway(targetPhone, message, config);
+    if(sent){
+      showToast('Mensagem enviada via WhatsApp Business.');
+      return;
+    }
+  }catch(err){
+    console.warn('Meta API failed, fallback to wa.me', err);
+  }
+
+  const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+function renderFilters(){
+  const wrap = document.getElementById('filters');
+  const all = [{id:'todos', label:'Todos'}, ...STATUS];
+  wrap.innerHTML = all.map(f =>
+    `<div class="chip ${activeFilter===f.id?'active':''}" data-filter="${f.id}">${f.label}</div>`
+  ).join('');
+  wrap.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      activeFilter = chip.dataset.filter;
+      renderFilters();
+      renderList();
+    });
+  });
+}
+
+function renderStats(){
+  const pendentes = orders.filter(o => ['novo','preparo','pronto'].includes(o.status)).length;
+  const receber = orders.filter(o => ['novo','preparo','pronto'].includes(o.status))
+    .reduce((sum,o)=> sum + orderTotal(o), 0);
+  document.getElementById('stat-pendentes').textContent = pendentes;
+  document.getElementById('stat-receber').textContent = fmtMoney(receber);
+}
+
+function sortByDelivery(list){
+  return list.slice().sort((a,b)=>{
+    const da = a.entrega ? new Date(a.entrega+'T00:00:00').getTime() : null;
+    const db = b.entrega ? new Date(b.entrega+'T00:00:00').getTime() : null;
+    if(da !== null && db !== null) return da - db;
+    if(da !== null && db === null) return -1;
+    if(da === null && db !== null) return 1;
+    return b.criadoEm - a.criadoEm;
+  });
+}
+
+function renderList(){
+  const list = document.getElementById('list');
+  let filtered = orders.slice();
+  if(activeFilter !== 'todos'){
+    filtered = filtered.filter(o => o.status === activeFilter);
+  }
+  if(searchTerm.trim()){
+    const term = normalize(searchTerm);
+    filtered = filtered.filter(o => normalize(o.cliente).includes(term));
+  }
+  filtered = sortByDelivery(filtered);
+
+  if(filtered.length === 0){
+    list.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg>
+        <p>${orders.length===0 ? 'Nenhum pedido por aqui ainda.' : 'Nenhum pedido encontrado.'}</p>
+        <p class="sub">${orders.length===0 ? 'Toque no + para anotar o primeiro.' : 'Tente outro filtro ou busca.'}</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(o => `
+    <div class="ticket" data-id="${o.id}">
+      <div class="ticket-top">
+        <div class="ticket-top-left">
+          ${o.foto ? `<img class="ticket-thumb" src="${o.foto}">` : ''}
+          <div>
+            <div class="ticket-client">${escapeHtml(o.cliente)}</div>
+            <div class="ticket-items">${escapeHtml(itemsSummary(o))}</div>
+            ${isLate(o) ? '<div class="ticket-late">Atrasado</div>' : ''}
+          </div>
+        </div>
+        <select class="badge-select ${o.status}" data-id="${o.id}">
+          ${STATUS.map(s=>`<option value="${s.id}" ${s.id===o.status?'selected':''}>${s.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-bottom">
+        <div class="ticket-total">${fmtMoney(orderTotal(o))}</div>
+        <div class="ticket-actions">
+          ${o.telefone ? `<div class="ticket-phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${escapeHtml(o.telefone)}</div>` : '<div></div>'}
+          ${o.telefone ? `<button type="button" class="ticket-wa" data-whatsapp-id="${o.id}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .13 5.36.13 11.93c0 2.1.55 4.16 1.61 5.97L0 24l6.3-1.65a11.9 11.9 0 0 0 5.76 1.75h.01c6.57 0 11.93-5.35 11.93-11.93 0-3.18-1.24-6.17-3.49-8.39ZM12.06 21.6h-.01a9.86 9.86 0 0 1-5.02-1.38l-.36-.21-3.74.98 1-3.64-.23-.38A9.82 9.82 0 0 1 2.2 11.93c0-5.45 4.4-9.86 9.86-9.86 2.63 0 5.1 1.03 6.97 2.9a9.79 9.79 0 0 1 2.88 6.96c0 5.46-4.41 9.87-9.86 9.87Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.46-.15-.66.15-.2.3-.77.97-.95 1.16-.17.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.52-.89-.8-1.49-1.79-1.67-2.09-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.38-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.58-.49-.5-.66-.51l-.56-.01c-.19 0-.5.07-.76.35-.26.28-1 .98-1 2.39 0 1.4 1.03 2.77 1.17 2.96.14.19 2.02 3.1 4.9 4.34.69.3 1.22.48 1.64.61.7.22 1.33.19 1.83.12.56-.08 1.76-.72 2-1.42.25-.7.25-1.3.18-1.42-.08-.12-.28-.2-.58-.34Z"/></svg>WhatsApp</button><button type="button" class="ticket-wa copy-wa" data-copy-id="${o.id}" style="background:#0B3D91;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/></svg>Copiar</button>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.ticket').forEach(el=>{
+   el.addEventListener('click', (evt)=>{
+     if(evt.target.closest('.ticket-wa')) return;
+     openEdit(el.dataset.id);
+   });
+  });
+
+  list.querySelectorAll('.ticket-wa').forEach(btn=>{
+   btn.addEventListener('click', (e)=>{
+     e.stopPropagation();
+     const id = btn.dataset.whatsappId || btn.dataset.copyId;
+     const order = orders.find(o => o.id === id);
+     if(!order) return;
+     if(btn.dataset.copyId){
+       copyMessageToClipboard(buildWhatsAppMessage(order)).then(ok => showToast(ok ? 'Mensagem copiada.' : 'Não foi possível copiar.'));
+     } else {
+       openWhatsApp(order);
+     }
+   });
+  });
+
+  list.querySelectorAll('.badge-select').forEach(sel=>{
+    sel.addEventListener('click', e=> e.stopPropagation());
+    sel.addEventListener('mousedown', e=> e.stopPropagation());
+    sel.addEventListener('change', async (e)=>{
+      e.stopPropagation();
+      const id = sel.dataset.id;
+      const o = orders.find(x=>x.id===id);
+      if(!o) return;
+      o.status = sel.value;
+      sel.className = 'badge-select ' + o.status;
+      await saveOrders();
+      renderStats();
+      if(activeFilter !== 'todos' && activeFilter !== o.status){
+        renderList();
+      }
+    });
+  });
+}
+
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = s || '';
+  return div.innerHTML;
+}
+
+function render(){
+  renderFilters();
+  renderStats();
+  renderList();
+}
+
+/* ---------- Autocomplete ---------- */
+
+function getClientSuggestions(query){
+  const term = normalize(query);
+  if(!term) return [];
+  const byName = {};
+  orders.slice().sort((a,b)=>a.criadoEm-b.criadoEm).forEach(o=>{
+    byName[normalize(o.cliente)] = {cliente:o.cliente, telefone:o.telefone||''};
+  });
+  return Object.values(byName)
+    .filter(c => normalize(c.cliente).includes(term) && normalize(c.cliente) !== term)
+    .slice(0,5);
+}
+
+function renderSuggestions(list){
+  const el = document.getElementById('suggest-list');
+  if(list.length===0){ el.classList.remove('show'); el.innerHTML=''; return; }
+  el.innerHTML = list.map(c=>
+    `<div class="suggest-item" data-nome="${escapeHtml(c.cliente)}" data-tel="${escapeHtml(c.telefone)}"><span>${escapeHtml(c.cliente)}</span><span class="tel">${escapeHtml(c.telefone)}</span></div>`
+  ).join('');
+  el.classList.add('show');
+  el.querySelectorAll('.suggest-item').forEach(it=>{
+    it.addEventListener('mousedown', (e)=>{
+      e.preventDefault();
+      document.getElementById('f-cliente').value = it.dataset.nome;
+      if(it.dataset.tel) document.getElementById('f-telefone').value = it.dataset.tel;
+      el.classList.remove('show');
+      el.innerHTML = '';
+    });
+  });
+}
+
+/* ---------- Form / sheet ---------- */
+
+function renderItemsForm(){
+  const container = document.getElementById('items-container');
+  container.innerHTML = formItems.map((it, i) => `
+    <div class="item-row" data-i="${i}">
+      <input type="text" class="it-nome" placeholder="Item" value="${escapeHtml(it.nome)}">
+      <input type="number" class="it-qtd" placeholder="Qtd" min="1" value="${it.qtd}">
+      <input type="number" class="it-preco" placeholder="Preço" min="0" step="0.01" value="${it.preco}">
+      <button type="button" class="item-remove" data-i="${i}" aria-label="Remover item">${X_ICON}</button>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.it-nome').forEach((inp,i)=> inp.addEventListener('input', e=>{formItems[i].nome = e.target.value;}));
+  container.querySelectorAll('.it-qtd').forEach((inp,i)=> inp.addEventListener('input', e=>{formItems[i].qtd = e.target.value; updateItemsTotal();}));
+  container.querySelectorAll('.it-preco').forEach((inp,i)=> inp.addEventListener('input', e=>{formItems[i].preco = e.target.value; updateItemsTotal();}));
+  container.querySelectorAll('.item-remove').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      formItems.splice(Number(btn.dataset.i),1);
+      if(formItems.length===0) formItems.push({nome:'',qtd:1,preco:''});
+      renderItemsForm();
+      updateItemsTotal();
+    });
+  });
+  updateItemsTotal();
+}
+
+function updateItemsTotal(){
+  const total = formItems.reduce((s,it)=> s + (Number(it.qtd)||0)*(Number(it.preco)||0), 0);
+  document.getElementById('items-total').textContent = 'Total: ' + fmtMoney(total);
+}
+
+function renderStatusPicker(){
+  const wrap = document.getElementById('status-picker');
+  wrap.innerHTML = STATUS.map(s =>
+    `<div class="status-opt ${formStatus===s.id?'active '+s.id:''}" data-status="${s.id}">${s.label}</div>`
+  ).join('');
+  wrap.querySelectorAll('.status-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      formStatus = opt.dataset.status;
+      renderStatusPicker();
+    });
+  });
+}
+
+function renderPhotoField(){
+  const box = document.getElementById('photo-box');
+  if(formFoto){
+    box.innerHTML = `
+      <div class="photo-thumb-wrap">
+        <img class="photo-thumb-lg" src="${formFoto}">
+        <button type="button" class="photo-remove-btn" id="photo-remove-btn">${X_ICON}</button>
+      </div>`;
+    document.getElementById('photo-remove-btn').addEventListener('click', ()=>{
+      formFoto = null;
+      document.getElementById('f-foto').value = '';
+      renderPhotoField();
+    });
+  } else {
+    box.innerHTML = `<button type="button" class="photo-btn" id="photo-add-btn">${CAMERA_ICON} Adicionar foto</button>`;
+    document.getElementById('photo-add-btn').addEventListener('click', ()=> document.getElementById('f-foto').click());
+  }
+}
+
+function resizeImage(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const maxW = 480;
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadImageToBackend(dataUrl){
+  if(!authToken) return null;
+  try{
+    const blob = await (await fetch(dataUrl)).blob();
+    const formData = new FormData();
+    formData.append('file', blob, 'pedido.jpg');
+    const response = await apiFetch('/api/upload', { method: 'POST', body: formData, rawBody: true });
+    return response.url || null;
+  }catch(err){
+    console.warn('Upload image failed:', err);
+    return null;
+  }
+}
+
+function openNew(){
+  if(!authToken){
+    showAuthView(true);
+    return;
+  }
+  editingId = null;
+  document.getElementById('sheet-title').textContent = 'Novo pedido';
+  document.getElementById('f-cliente').value = '';
+  document.getElementById('f-telefone').value = '';
+  document.getElementById('f-pagamento').value = 'Pix';
+  document.getElementById('f-entrega').value = '';
+  document.getElementById('f-obs').value = '';
+  document.getElementById('err-cliente').classList.remove('show');
+  document.getElementById('err-items').classList.remove('show');
+  document.getElementById('delete-row').style.display = 'none';
+  document.getElementById('suggest-list').classList.remove('show');
+  formItems = [{nome:'',qtd:1,preco:''}];
+  formStatus = 'novo';
+  formFoto = null;
+  renderItemsForm();
+  renderStatusPicker();
+  renderPhotoField();
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openEdit(id){
+  if(!authToken){
+    showAuthView(true);
+    return;
+  }
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  editingId = id;
+  document.getElementById('sheet-title').textContent = 'Editar pedido';
+  document.getElementById('f-cliente').value = o.cliente;
+  document.getElementById('f-telefone').value = o.telefone || '';
+  document.getElementById('f-pagamento').value = o.pagamento || 'Pix';
+  document.getElementById('f-entrega').value = o.entrega || '';
+  document.getElementById('f-obs').value = o.obs || '';
+  document.getElementById('err-cliente').classList.remove('show');
+  document.getElementById('err-items').classList.remove('show');
+  document.getElementById('delete-row').style.display = 'flex';
+  document.getElementById('suggest-list').classList.remove('show');
+  formItems = o.itens.map(it=>({...it}));
+  formStatus = o.status;
+  formFoto = o.foto || null;
+  renderItemsForm();
+  renderStatusPicker();
+  renderPhotoField();
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function buildDraftOrderFromForm(){
+  const cliente = document.getElementById('f-cliente').value.trim();
+  const telefone = document.getElementById('f-telefone').value.trim();
+  const pagamento = document.getElementById('f-pagamento').value;
+  const entrega = document.getElementById('f-entrega').value;
+  const obs = document.getElementById('f-obs').value.trim();
+  const itens = formItems
+    .map(it=>({nome:(it.nome||'').trim(), qtd:Number(it.qtd)||0, preco:Number(it.preco)||0}))
+    .filter(it => it.nome && it.preco >= 0 && it.qtd > 0);
+
+  return {
+    cliente,
+    telefone,
+    pagamento,
+    entrega,
+    obs,
+    itens,
+    status: formStatus,
+    total: itens.reduce((sum,it)=> sum + it.qtd * it.preco, 0),
+  };
+}
+
+async function openWhatsAppFromForm(){
+  const draft = buildDraftOrderFromForm();
+  if(!draft.cliente){
+    document.getElementById('err-cliente').classList.add('show');
+    return;
+  }
+  if(!draft.itens.length){
+    document.getElementById('err-items').classList.add('show');
+    return;
+  }
+
+  const phone = normalizePhone(draft.telefone);
+  const config = getWhatsAppConfig();
+  const targetPhone = phone || normalizePhone(config.storePhone);
+  if(!targetPhone){
+    showToast('Adicione um telefone para enviar via WhatsApp.');
+    return;
+  }
+
+  const message = buildWhatsAppMessage(draft);
+  try{
+    const sent = await sendViaMetaGateway(targetPhone, message, config);
+    if(sent){
+      showToast('Mensagem enviada via WhatsApp Business.');
+      return;
+    }
+  }catch(err){
+    console.warn('Meta API failed, fallback to wa.me', err);
+  }
+
+  const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+async function saveOrder(){
+  if(!authToken){
+    showAuthView(true);
+    return;
+  }
+
+  const cliente = document.getElementById('f-cliente').value.trim();
+  const validItems = formItems
+    .map(it=>({nome:(it.nome||'').trim(), qtd:Number(it.qtd)||0, preco:Number(it.preco)||0}))
+    .filter(it => it.nome && it.preco >= 0 && it.qtd > 0);
+
+  let hasError = false;
+  if(!cliente){
+    document.getElementById('err-cliente').classList.add('show');
+    hasError = true;
+  } else {
+    document.getElementById('err-cliente').classList.remove('show');
+  }
+  if(validItems.length === 0){
+    document.getElementById('err-items').classList.add('show');
+    hasError = true;
+  } else {
+    document.getElementById('err-items').classList.remove('show');
+  }
+  if(hasError) return;
+
+  const data = {
+    cliente,
+    telefone: document.getElementById('f-telefone').value.trim(),
+    pagamento: document.getElementById('f-pagamento').value,
+    entrega: document.getElementById('f-entrega').value,
+    obs: document.getElementById('f-obs').value.trim(),
+    itens: validItems,
+    status: formStatus,
+    foto: formFoto || null
+  };
+
+  try{
+    const payload = editingId ? { ...data, id: editingId, criadoEm: Date.now() } : { ...data, id: 'p_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), criadoEm: Date.now() };
+    if(editingId){
+      const response = await apiFetch(`/api/orders/${editingId}`, { method:'PUT', body: JSON.stringify(payload) });
+      const idx = orders.findIndex(o=>o.id===editingId);
+      if(idx >= 0) orders[idx] = { ...orders[idx], ...response, ...data, id: editingId };
+      showToast('Pedido atualizado');
+    } else {
+      const response = await apiFetch('/api/orders', { method:'POST', body: JSON.stringify(payload) });
+      orders.push({ ...response, ...data, id: response.id || payload.id, criadoEm: Number(response.criadoEm || Date.now()) });
+      showToast('Pedido salvo');
+    }
+  }catch(err){
+    if(editingId){
+      const idx = orders.findIndex(o=>o.id===editingId);
+      if(idx >= 0) orders[idx] = {...orders[idx], ...data};
+      showToast('Pedido atualizado localmente');
+    } else {
+      const newOrder = {id: 'p_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), criadoEm: Date.now(), ...data};
+      orders.push(newOrder);
+      showToast('Pedido salvo localmente');
+    }
+  }
+
+  await saveOrders();
+  closeSheet();
+  render();
+}
+
+async function deleteOrder(){
+  if(!editingId) return;
+  try{
+    if(authToken){
+      await apiFetch(`/api/orders/${editingId}`, { method:'DELETE' });
+    }
+  }catch(err){
+    console.warn('Delete API failed:', err);
+  }
+  orders = orders.filter(o=>o.id!==editingId);
+  await saveOrders();
+  closeSheet();
+  showToast('Pedido excluído');
+  render();
+}
+
+/* ---------- Init ---------- */
+document.getElementById('fab-add').addEventListener('click', openNew);
+document.getElementById('sheet-close').addEventListener('click', closeSheet);
+document.getElementById('btn-cancel').addEventListener('click', closeSheet);
+document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+document.querySelectorAll('.app-tab').forEach((button) => {
+  const clearPressed = () => button.classList.remove('pressed');
+
+  button.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    button.classList.add('pressed');
+  });
+  button.addEventListener('pointerup', clearPressed);
+  button.addEventListener('pointerleave', clearPressed);
+  button.addEventListener('pointercancel', clearPressed);
+  button.addEventListener('touchstart', () => button.classList.add('pressed'), { passive: true });
+  button.addEventListener('touchend', clearPressed, { passive: true });
+  button.addEventListener('touchcancel', clearPressed, { passive: true });
+  button.addEventListener('mousedown', (event) => {
+    if (event.button !== 0) return;
+    button.classList.add('pressed');
+  });
+  button.addEventListener('mouseup', clearPressed);
+  button.addEventListener('mouseleave', clearPressed);
+  button.addEventListener('click', () => {
+    clearPressed();
+    setAppTab(button.dataset.appTab);
+  });
+});
+document.getElementById('profile-form').addEventListener('submit', saveProfile);
+document.getElementById('config-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const next = {
+    storeName: document.getElementById('config-store-name').value.trim(),
+    storePhone: document.getElementById('config-store-phone').value.trim(),
+    metaPhoneNumberId: document.getElementById('config-phone-id').value.trim(),
+    metaAccessToken: document.getElementById('config-access-token').value.trim(),
+    metaApiUrl: document.getElementById('config-api-url').value.trim() || 'https://graph.facebook.com/v18.0'
+  };
+  await saveWhatsAppConfig(next);
+  showToast('Configuração salva.');
+});
+document.getElementById('config-toggle-advanced').addEventListener('click', () => {
+  const advanced = document.getElementById('config-advanced');
+  const visible = advanced.classList.toggle('show');
+  document.getElementById('config-toggle-advanced').textContent = visible ? 'Ocultar configuração avançada' : 'Mostrar configuração avançada';
+});
+document.querySelectorAll('.help-btn').forEach((button) => {
+  const field = button.closest('.field');
+  const tip = field ? field.querySelector('.help-tip') : null;
+  const setVisible = (visible) => {
+    if (!tip) return;
+    tip.classList.toggle('show', visible);
+    button.classList.toggle('active', visible);
+  };
+  button.addEventListener('pointerenter', () => setVisible(true));
+  button.addEventListener('pointerleave', () => setVisible(false));
+  button.addEventListener('pointerdown', () => setVisible(true));
+  button.addEventListener('pointerup', () => setVisible(false));
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (!tip) return;
+    const visible = !tip.classList.contains('show');
+    setVisible(visible);
+  });
+  button.addEventListener('touchstart', (event) => {
+    event.preventDefault();
+    setVisible(true);
+  }, { passive: false });
+  button.addEventListener('touchend', () => setVisible(false));
+  button.addEventListener('touchcancel', () => setVisible(false));
+});
+document.getElementById('profile-photo-input').addEventListener('change', async (event) => {
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  await uploadProfilePhoto(file);
+  event.target.value = '';
+});
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeSheet(); });
+document.getElementById('add-item-btn').addEventListener('click', ()=>{
+  formItems.push({nome:'',qtd:1,preco:''});
+  renderItemsForm();
+});
+document.getElementById('btn-save').addEventListener('click', saveOrder);
+document.getElementById('btn-config-whatsapp').addEventListener('click', configureWhatsAppBusiness);
+document.getElementById('btn-whatsapp').addEventListener('click', openWhatsAppFromForm);
+document.getElementById('btn-copy-message').addEventListener('click', async ()=>{
+  const draft = buildDraftOrderFromForm();
+  if(!draft.cliente || !draft.itens.length){
+    showToast('Preencha cliente e itens antes de copiar.');
+    return;
+  }
+  const copyOk = await copyMessageToClipboard(buildWhatsAppMessage(draft));
+  showToast(copyOk ? 'Mensagem copiada.' : 'Não foi possível copiar a mensagem.');
+});
+document.getElementById('btn-delete').addEventListener('click', deleteOrder);
+document.getElementById('search-input').addEventListener('input', (e)=>{
+  searchTerm = e.target.value;
+  renderList();
+});
+document.getElementById('f-cliente').addEventListener('input', (e)=>{
+  renderSuggestions(getClientSuggestions(e.target.value));
+});
+document.getElementById('f-cliente').addEventListener('blur', ()=>{
+  setTimeout(()=>{
+    const el = document.getElementById('suggest-list');
+    el.classList.remove('show');
+    el.innerHTML = '';
+  }, 150);
+});
+document.getElementById('f-foto').addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const resized = await resizeImage(file);
+    if(authToken){
+      const uploadedUrl = await uploadImageToBackend(resized);
+      if(uploadedUrl){
+        formFoto = uploadedUrl;
+        renderPhotoField();
+        return;
+      }
+    }
+    formFoto = resized;
+    renderPhotoField();
+  }catch(err){
+    showToast('Não foi possível carregar a imagem.');
+  }
+});
+
+document.getElementById('auth-form').addEventListener('submit', submitAuth);
+document.querySelectorAll('.auth-tab').forEach(tab => {
+  tab.addEventListener('click', () => toggleAuthMode(tab.dataset.authTab));
+});
+document.getElementById('btn-logout').addEventListener('click', logout);
+// header logout (visible when logged in)
+const topLogoutBtn = document.getElementById('btn-logout-top');
+if(topLogoutBtn) topLogoutBtn.addEventListener('click', logout);
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+document.title = 'Maré';
+
+renderProfilePanel();
+setAppTab('pedidos');
+loadTheme();
+bootstrapAuth();
+</script>
+</body>
+</html>
